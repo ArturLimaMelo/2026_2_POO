@@ -1,0 +1,2 @@
+class RegraNegocioException(Exception):
+    pass
