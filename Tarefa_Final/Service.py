@@ -311,6 +311,8 @@ class Service:
  
     def autenticar(self, email, senha):
         cliente = self.cliente_dao.Listar_Email(email.strip())
+        if cliente is None:
+            cliente = self.entregador_dao.Listar_Email(email.strip())
 
         if cliente is None:
             return None
