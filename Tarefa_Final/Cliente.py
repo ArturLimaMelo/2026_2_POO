@@ -99,12 +99,13 @@ class Cliente:
             f"E-mail: {self.__email} | Telefone: {self.__telefone}"
         )
     @classmethod
-    def carregar(cls, id, nome, email, salt, senha_hash):
+    def carregar(cls, id, nome, email, salt, senha_hash, telefone=""):
         cliente = cls.__new__(cls)
 
         cliente._Cliente__id = id
         cliente._Cliente__nome = nome
         cliente._Cliente__email = email
+        cliente._Cliente__telefone = telefone
         cliente._Cliente__salt = salt
         cliente._Cliente__senha_hash = senha_hash
 
