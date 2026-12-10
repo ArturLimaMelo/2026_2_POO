@@ -1,0 +1,10 @@
+[
+    {
+        "id": 1,
+        "nome": "123",
+        "email": "123",
+        "telefone": "23",
+        "salt": "f1c32e660ffd20dcfa73524729fb1d68",
+        "senha_hash": "73d7f7912f571ed302b297be7d9530ece88c199070930cb622f9867f5993dc82"
+    }
+]
