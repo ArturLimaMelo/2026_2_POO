@@ -10,4 +10,6 @@ for p in s.pedido_listar():
             atual=next((k for k,v in op.items() if v==p.get_id_entregador()),"Não atribuído")
             sel=st.selectbox("Entregador",list(op),index=list(op).index(atual),key=f"e{p.get_id()}")
             if st.button("Salvar distribuição",key=f"d{p.get_id()}"): s.pedido_atribuir_entregador(p.get_id(),op[sel]); st.rerun()
-        if p.get_status()=="Pedido realizado" and st.button("Marcar como enviado",key=f"s{p.get_id()}"): s.pedido_atualizar_status(p.get_id(),"Pedido enviado"); st.rerun()
+        if p.get_status()=="Pedido realizado":
+            if p.get_id_entregador() is None: st.warning("Atribua um entregador antes de enviar o pedido.")
+            elif st.button("Marcar como enviado",key=f"s{p.get_id()}"): s.pedido_atualizar_status(p.get_id(),"Pedido enviado"); st.rerun()
