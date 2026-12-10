@@ -487,3 +487,20 @@ class Service:
         if p.get_avaliacao() is not None: raise RegraNegocioException("Pedido já avaliado.")
         if not 1<=int(nota)<=5: raise RegraNegocioException("Nota inválida.")
         p.set_avaliacao({"nota":int(nota),"comentario":comentario.strip()}); self.pedido_dao.Salvar(); return True
+
+    def usuario_atualizar_perfil(self, usuario, perfil, nome, email, telefone):
+        if perfil == "entregador":
+            atual = self.entregador_dao.Listar_Id(usuario.get_id())
+            dao = self.entregador_dao
+            outro_cliente = self.cliente_dao.Listar_Email(email.strip())
+        else:
+            atual = self.cliente_dao.Listar_Id(usuario.get_id())
+            dao = self.cliente_dao
+            outro_cliente = self.entregador_dao.Listar_Email(email.strip())
+        if atual is None: raise RegraNegocioException("Usuário não encontrado.")
+        outro = dao.Listar_Email(email.strip())
+        if (outro is not None and outro.get_id()!=usuario.get_id()) or outro_cliente is not None:
+            raise RegraNegocioException("Já existe outra conta com esse e-mail.")
+        atual.set_nome(nome); atual.set_email(email); atual.set_telefone(telefone)
+        dao.Salvar()
+        return True
