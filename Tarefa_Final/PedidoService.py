@@ -33,7 +33,8 @@ class PedidoService:
                 "produto_id": produto.get_id(),
                 "descricao": produto.get_descricao(),
                 "preco": produto.get_preco(),
-                "quantidade": quantidade
+                "quantidade": quantidade,
+                "imagem": produto.get_imagem()
             })
 
         try:

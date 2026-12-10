@@ -1,68 +1,17 @@
-import streamlit as st
+import streamlit as st,base64
 from service_provider import obter_service
 from CarrinhoService import CarrinhoService
-
-service = obter_service()
-
-st.title(" Produtos disponíveis")
-
-produtos = service.produto_listar()
-categorias = service.categoria_listar()
-
-categorias_por_id = {
-    c.get_id(): c.get_descricao()
-    for c in categorias
-}
-
-if not produtos:
-    st.info("Nenhum produto cadastrado.")
-    st.stop()
-
-for produto in produtos:
-    if produto.get_estoque() <= 0:
-        continue
-
+s=obter_service(); st.title("Produtos disponíveis"); cats={c.get_id():c.get_descricao() for c in s.categoria_listar()}; ps=s.produto_listar()
+if not ps: st.info("Nenhum produto cadastrado."); st.stop()
+for p in ps:
+    if p.get_estoque()<=0: continue
     with st.container(border=True):
-        col1, col2 = st.columns([3, 1])
-
-        with col1:
-            st.subheader(produto.get_descricao())
-
-            st.write(
-                "Categoria:",
-                categorias_por_id.get(
-                    produto.get_idCategoria(),
-                    "Não encontrada"
-                )
-            )
-
-            st.write(
-                f"Preço: R$ {produto.get_preco():.2f}"
-            )
-
-            st.write(
-                f"Estoque disponível: {produto.get_estoque()}"
-            )
-
-        with col2:
-            quantidade = st.number_input(
-                "Quantidade",
-                min_value=1,
-                max_value=produto.get_estoque(),
-                value=1,
-                step=1,
-                key=f"quantidade_{produto.get_id()}"
-            )
-
-            if st.button(
-                "Adicionar ao carrinho",
-                key=f"adicionar_{produto.get_id()}",
-                use_container_width=True
-            ):
-                CarrinhoService.adicionar(
-                    produto.get_id(),
-                    quantidade
-                )
-
-                st.success("Produto adicionado ao carrinho!")
-                st.rerun()
+        c1,c2=st.columns([1,3])
+        with c1:
+            if p.get_imagem():
+                try: st.image(base64.b64decode(p.get_imagem()),use_container_width=True)
+                except Exception: st.caption("Imagem indisponível")
+        with c2:
+            st.subheader(p.get_descricao()); st.write("Categoria:",cats.get(p.get_idCategoria(),"Não encontrada")); st.write(f"Preço: R$ {p.get_preco():.2f}"); st.write("Estoque:",p.get_estoque())
+            q=st.number_input("Quantidade",1,p.get_estoque(),1,key=f"q{p.get_id()}")
+            if st.button("Adicionar ao carrinho",key=f"add{p.get_id()}"): CarrinhoService.adicionar(p.get_id(),q); st.success("Adicionado."); st.rerun()

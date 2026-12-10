@@ -1,46 +1,14 @@
-
 from DAO import DAO
 from Produto import Produto
-
-
 class ProdutoDAO(DAO):
-    def __init__(self):
-        super().__init__("produtos.json")
-
-    def Listar_Descricao(self, descricao):
-        for produto in self._dados:
-            if produto.get_descricao().strip().lower() == descricao.strip().lower():
-                return produto
-        return None
-
-    def Atualizar(self, id, descricao, preco, estoque, idCategoria):
-        produto = self.Listar_Id(id)
-
-        if produto is None:
-            return False
-
-        produto.set_descricao(descricao)
-        produto.set_preco(preco)
-        produto.set_estoque(estoque)
-        produto.set_idCategoria(idCategoria)
-
-        self.Salvar()
-        return True
-
-    def _para_dict(self, produto):
-        return {
-            "id": produto.get_id(),
-            "descricao": produto.get_descricao(),
-            "preco": produto.get_preco(),
-            "estoque": produto.get_estoque(),
-            "idCategoria": produto.get_idCategoria()
-        }
-
-    def _de_dict(self, dados):
-        return Produto(
-            dados["id"],
-            dados["descricao"],
-            dados["preco"],
-            dados["estoque"],
-            dados["idCategoria"]
-        )
+    def __init__(self): super().__init__("produtos.json")
+    def Listar_Descricao(self,d):
+        return next((p for p in self._dados if p.get_descricao().casefold()==d.strip().casefold()),None)
+    def Atualizar(self,id,descricao,preco,estoque,idCategoria,imagem=None):
+        p=self.Listar_Id(id)
+        if p is None: return False
+        p.set_descricao(descricao); p.set_preco(preco); p.set_estoque(estoque); p.set_idCategoria(idCategoria)
+        if imagem is not None: p.set_imagem(imagem)
+        self.Salvar(); return True
+    def _para_dict(self,p): return {"id":p.get_id(),"descricao":p.get_descricao(),"preco":p.get_preco(),"estoque":p.get_estoque(),"idCategoria":p.get_idCategoria(),"imagem":p.get_imagem()}
+    def _de_dict(self,d): return Produto(d["id"],d["descricao"],d["preco"],d["estoque"],d["idCategoria"],d.get("imagem"))

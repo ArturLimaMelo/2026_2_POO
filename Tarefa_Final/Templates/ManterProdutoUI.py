@@ -1,177 +1,46 @@
-import streamlit as st
+import streamlit as st, base64
 from service_provider import obter_service
 from Excecoes import RegraNegocioException
-
-
-service = obter_service()
-st.title("Cadastro de Produtos")
-aba = st.radio(
-    "Operação",
-    ["Inserir", "Listar", "Atualizar", "Excluir"],
-    horizontal=True
-)
-categorias = service.categoria_listar()
-if aba == "Inserir":
-    if not categorias:
-        st.warning(
-            "Cadastre uma categoria antes de inserir produtos."
-        )
-        st.stop()
-    opcoes_categoria = {
-        f'{c.get_id()} - {c.get_descricao()}': c.get_id()
-        for c in categorias
-    }
-    with st.form("form_produto_inserir"):
-        descricao = st.text_input("Descrição")
-        preco = st.number_input(
-            "Preço (R$)",
-            min_value=0.0,
-            step=0.5
-        )
-        estoque = st.number_input(
-            "Estoque",
-            min_value=0,
-            step=1,
-            value=0
-        )
-        categoria = st.selectbox(
-            "Categoria",
-            list(opcoes_categoria)
-        )
-        enviar = st.form_submit_button("Cadastrar")
-    if enviar:
-        if not descricao.strip():
-            st.warning("Informe a descrição do produto.")
+s=obter_service(); st.title("Cadastro de Produtos")
+aba=st.radio("Operação",["Inserir","Listar","Atualizar","Excluir"],horizontal=True); cats=s.categoria_listar()
+def imagem_upload(label):
+    arq=st.file_uploader(label,type=["png","jpg","jpeg","webp"])
+    return base64.b64encode(arq.getvalue()).decode("ascii") if arq else None
+if aba=="Inserir":
+    if not cats: st.warning("Cadastre uma categoria antes."); st.stop()
+    op={f"{c.get_id()} - {c.get_descricao()}":c.get_id() for c in cats}
+    with st.form("ins"):
+        desc=st.text_input("Descrição"); preco=st.number_input("Preço (R$)",min_value=0.0); estoque=st.number_input("Estoque",min_value=0,step=1); cat=st.selectbox("Categoria",list(op))
+        arquivo=st.file_uploader("Imagem do produto",type=["png","jpg","jpeg","webp"]); ok=st.form_submit_button("Cadastrar")
+    if ok:
         try:
-            service.produto_inserir(
-                descricao.strip(),
-                preco,
-                estoque,
-                opcoes_categoria[categoria]
-            )
-
-            st.success("Produto cadastrado com sucesso!")
-
-        except RegraNegocioException as erro:
-            st.error(str(erro))
-elif aba == "Listar":
-    st.subheader("Produtos cadastrados")
-    produtos = service.produto_listar()
-    if produtos:
-        categorias_por_id = {
-            c.get_id(): c.get_descricao()
-            for c in categorias
-        }
-        st.dataframe(
-            [
-                {
-                    "ID": p.get_id(),
-                    "Descrição": p.get_descricao(),
-                    "Preço (R$)": f'{p.get_preco():.2f}',
-                    "Estoque": p.get_estoque(),
-                    "Categoria": categorias_por_id.get(
-                        p.get_idCategoria(),
-                        "Categoria não encontrada"
-                    )
-                }
-                for p in produtos
-            ],
-            width='content',
-            hide_index=True
-        )
-    else:
-        st.info("Nenhum produto cadastrado.")
-elif aba == "Atualizar":
-    produtos = service.produto_listar()
-    if not produtos:
-        st.info("Não existem produtos para atualizar.")
-        st.stop()
-    if not categorias:
-        st.warning(
-            "Cadastre uma categoria antes de atualizar produtos."
-        )
-        st.stop()
-    opcoes_produto = {
-        f'{p.get_id()} - {p.get_descricao()}': p.get_id()
-        for p in produtos
-    }
-    selecionada = st.selectbox(
-        "Produto",
-        list(opcoes_produto)
-    )
-    produto_id = opcoes_produto[selecionada]
-    produto = service.produto_listar_id(produto_id)
-    opcoes_categoria = {
-        f'{c.get_id()} - {c.get_descricao()}': c.get_id()
-        for c in categorias
-    }
-    categoria_atual = next(
-        (
-            nome
-            for nome, cid in opcoes_categoria.items()
-            if cid == produto.get_idCategoria()
-        ),
-        list(opcoes_categoria)[0]
-    )
-    with st.form("form_produto_atualizar"):
-        descricao = st.text_input(
-            "Descrição",
-            value=produto.get_descricao()
-        )
-        preco = st.number_input(
-            "Preço (R$)",
-            min_value=0.0,
-            value=float(produto.get_preco()),
-            step=0.5
-        )
-        estoque = st.number_input(
-            "Estoque",
-            min_value=0,
-            value=int(produto.get_estoque()),
-            step=1
-        )
-        categoria = st.selectbox(
-            "Categoria",
-            list(opcoes_categoria),
-            index=list(opcoes_categoria).index(categoria_atual)
-        )
-        enviar = st.form_submit_button("Atualizar")
-    if enviar:
-        if not descricao.strip():
-            st.warning("Informe a descrição do produto.")
+            img=base64.b64encode(arquivo.getvalue()).decode("ascii") if arquivo else None
+            s.produto_inserir(desc,preco,estoque,op[cat],img); st.success("Produto cadastrado.")
+        except RegraNegocioException as e: st.error(str(e))
+elif aba=="Listar":
+    for p in s.produto_listar():
+        with st.container(border=True):
+            if p.get_imagem():
+                try: st.image(base64.b64decode(p.get_imagem()),width=140)
+                except Exception: st.caption("Imagem inválida")
+            st.write(f"#{p.get_id()} — {p.get_descricao()} | R$ {p.get_preco():.2f} | Estoque: {p.get_estoque()}")
+elif aba=="Atualizar":
+    ps=s.produto_listar()
+    if not ps or not cats: st.info("Cadastre produtos e categorias primeiro."); st.stop()
+    op={f"{p.get_id()} - {p.get_descricao()}":p.get_id() for p in ps}; sel=st.selectbox("Produto",list(op)); p=s.produto_listar_id(op[sel])
+    cop={f"{c.get_id()} - {c.get_descricao()}":c.get_id() for c in cats}; ck=next(k for k,v in cop.items() if v==p.get_idCategoria())
+    with st.form("upd"):
+        desc=st.text_input("Descrição",p.get_descricao()); preco=st.number_input("Preço",min_value=0.0,value=float(p.get_preco())); estoque=st.number_input("Estoque",min_value=0,value=int(p.get_estoque())); cat=st.selectbox("Categoria",list(cop),index=list(cop).index(ck)); arq=st.file_uploader("Substituir imagem (opcional)",type=["png","jpg","jpeg","webp"]); ok=st.form_submit_button("Atualizar")
+    if ok:
         try:
-            service.produto_atualizar(
-                produto_id,
-                descricao.strip(),
-                preco,
-                estoque,
-                opcoes_categoria[categoria]
-            )
-
-            st.success("Produto atualizado com sucesso!")
-
-        except RegraNegocioException as erro:
-            st.error(str(erro))
-elif aba == "Excluir":
-    produtos = service.produto_listar()
-    if not produtos:
-        st.info("Não existem produtos para excluir.")
-        st.stop()
-    opcoes = {
-        f'{p.get_id()} - {p.get_descricao()}': p.get_id()
-        for p in produtos
-    }
-    selecionada = st.selectbox(
-        "Produto para excluir",
-        list(opcoes)
-    )
-    produto_id = opcoes[selecionada]
-    if st.button("Excluir produto", type="primary"):
-        try:
-            service.produto_excluir(produto_id)
-
-            st.success("Produto excluído com sucesso!")
-            st.rerun()
-
-        except RegraNegocioException as erro:
-            st.error(str(erro))
+            img=base64.b64encode(arq.getvalue()).decode("ascii") if arq else None
+            s.produto_atualizar(p.get_id(),desc,preco,estoque,cop[cat],img); st.success("Produto atualizado."); st.rerun()
+        except RegraNegocioException as e: st.error(str(e))
+else:
+    ps=s.produto_listar()
+    if ps:
+        op={f"{p.get_id()} - {p.get_descricao()}":p.get_id() for p in ps}; sel=st.selectbox("Produto",list(op))
+        if st.button("Excluir",type="primary"):
+            try: s.produto_excluir(op[sel]); st.success("Excluído."); st.rerun()
+            except RegraNegocioException as e: st.error(str(e))
+    else: st.info("Nenhum produto.")
