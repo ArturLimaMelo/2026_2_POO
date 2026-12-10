@@ -2,10 +2,8 @@ from DAO import DAO
 from Produto import Produto
 class ProdutoDAO(DAO):
     def __init__(self): super().__init__("produtos.json")
-    def Listar_Descricao(self,descricao):
-        for p in self._dados:
-            if p.get_descricao().strip().lower()==descricao.strip().lower(): return p
-        return None
+    def Listar_Descricao(self,d):
+        return next((p for p in self._dados if p.get_descricao().casefold()==d.strip().casefold()),None)
     def Atualizar(self,id,descricao,preco,estoque,idCategoria,imagem=None):
         p=self.Listar_Id(id)
         if p is None: return False
