@@ -1,0 +1,50 @@
+[
+    {
+        "id": 1,
+        "nome": "Administrador",
+        "email": "admin",
+        "telefone": "",
+        "salt": "8409e9c7667126a208057b24e2fb21bf",
+        "senha_hash": "27aad1b9a882a13e6054faf6692733851d8e04aa6a0b5e0ca890950d6be08e7d"
+    },
+    {
+        "id": 2,
+        "nome": "ab",
+        "email": "a",
+        "telefone": "2",
+        "salt": "3440b0d30d0c66bf7f5ef5cb642d8444",
+        "senha_hash": "d5e7c13a17d772dd4cd4cad0b65a21d5fa692499d84d5990bd18b4d332e9f653"
+    },
+    {
+        "id": 3,
+        "nome": "asda",
+        "email": "asd",
+        "telefone": "123",
+        "salt": "1815223ce23a9f2f05d3504f486127e8",
+        "senha_hash": "bd26919bcca6cc6d69bd67fa48bb38b3aa4c19357078822bab00acce12198832"
+    },
+    {
+        "id": 4,
+        "nome": "abc",
+        "email": "ab",
+        "telefone": "2",
+        "salt": "8e41046e52c00823ede1c0b07bc2c02d",
+        "senha_hash": "285ca5079a7ab64635b6d62ce1f27571ce36c5a35708b6fb088433c456a22688"
+    },
+    {
+        "id": 5,
+        "nome": "ab",
+        "email": "abd",
+        "telefone": "2",
+        "salt": "3f0824b530c10a7b8ba959ee85df0d58",
+        "senha_hash": "78e2f51bc9697b585994dfef231e406515d03f2195b0098a009c03262ede2a5c"
+    },
+    {
+        "id": 6,
+        "nome": "artur",
+        "email": "artur",
+        "telefone": "123",
+        "salt": "2a87a8f8bf26eaa39eb91c6e8f3602e4",
+        "senha_hash": "9ea82c88c2d4e164aea8d410b8c63e7c958b4940d48699760f684e27d43ea9f4"
+    }
+]

@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "descricao": "A",
+        "preco": 21.21,
+        "estoque": 0,
+        "idCategoria": 1
+    },
+    {
+        "id": 2,
+        "descricao": "asdasdeq",
+        "preco": 96.46,
+        "estoque": 29,
+        "idCategoria": 4
+    },
+    {
+        "id": 3,
+        "descricao": "123",
+        "preco": 0.0,
+        "estoque": 0,
+        "idCategoria": 1
+    },
+    {
+        "id": 4,
+        "descricao": "as",
+        "preco": 0.0,
+        "estoque": 0,
+        "idCategoria": 1
+    },
+    {
+        "id": 5,
+        "descricao": "sas",
+        "preco": 0.0,
+        "estoque": 0,
+        "idCategoria": 1
+    }
+]

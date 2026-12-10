@@ -1,0 +1,445 @@
+from Cliente import Cliente
+from Categoria import Categoria
+from Produto import Produto
+
+from ClienteDAO import ClienteDAO
+from CategoriaDAO import CategoriaDAO
+from ProdutoDAO import ProdutoDAO
+from PedidoDAO import PedidoDAO
+from vendaDAO import VendaDAO
+
+from CarrinhoService import CarrinhoService
+from Excecoes import RegraNegocioException
+
+
+class Service:
+
+    def __init__(self):
+        self.cliente_dao = ClienteDAO()
+        self.categoria_dao = CategoriaDAO()
+        self.produto_dao = ProdutoDAO()
+        self.pedido_dao = PedidoDAO()
+        self.venda_dao = VendaDAO()
+
+        self.cliente_dao.Abrir()
+        self.categoria_dao.Abrir()
+        self.produto_dao.Abrir()
+        self.pedido_dao.Abrir()
+
+        self.venda_dao.Abrir(
+            self.cliente_dao,
+            self.produto_dao
+        )
+
+        self._criar_admin()
+
+ 
+    @staticmethod
+    def _proximo_id(lista):
+        if not lista:
+            return 1
+
+        return max(obj.get_id() for obj in lista) + 1
+
+    @staticmethod
+    def _normalizar(texto):
+        return texto.strip().casefold()
+
+    def _criar_admin(self):
+        admin = self.cliente_dao.Listar_Email("admin")
+
+        if admin is None:
+            id = self._proximo_id(self.cliente_dao.Listar())
+
+            administrador = Cliente(
+                id,
+                "Administrador",
+                "admin",
+                "",
+                "admin123"
+            )
+
+            self.cliente_dao.Inserir(administrador)
+
+  
+    def cliente_inserir(self, nome, email, fone, senha):
+        if self.cliente_dao.Listar_Email(email.strip()) is not None:
+            raise RegraNegocioException(
+                "Já existe um cliente cadastrado com esse e-mail."
+            )
+
+        id = self._proximo_id(self.cliente_dao.Listar())
+
+        cliente = Cliente(
+            id,
+            nome,
+            email,
+            fone,
+            senha
+        )
+
+        if not self.cliente_dao.Inserir(cliente):
+            raise RegraNegocioException(
+                "Não foi possível cadastrar o cliente."
+            )
+
+        return True
+
+    def cliente_listar(self):
+        return self.cliente_dao.Listar()
+
+    def cliente_listar_id(self, id):
+        return self.cliente_dao.Listar_Id(id)
+
+    def cliente_atualizar(self, id, nome, email, fone):
+        cliente = self.cliente_dao.Listar_Id(id)
+
+        if cliente is None:
+            raise RegraNegocioException(
+                "Cliente não encontrado."
+            )
+
+        outro = self.cliente_dao.Listar_Email(email.strip())
+
+        if outro is not None and outro.get_id() != id:
+            raise RegraNegocioException(
+                "Já existe outro cliente cadastrado com esse e-mail."
+            )
+
+        cliente.set_nome(nome)
+        cliente.set_email(email)
+        cliente.set_telefone(fone)
+
+        self.cliente_dao.Salvar()
+        return True
+
+    def cliente_excluir(self, id):
+        cliente = self.cliente_dao.Listar_Id(id)
+
+        if cliente is None:
+            raise RegraNegocioException(
+                "Cliente não encontrado."
+            )
+
+        if self.pedido_dao.Listar_Cliente(id):
+            raise RegraNegocioException(
+                "Não é possível excluir um cliente que possui pedidos."
+            )
+
+        self.cliente_dao.Excluir(id)
+        return True
+
+   
+    def categoria_inserir(self, descricao):
+        if self.categoria_dao.Listar_Descricao(descricao) is not None:
+            raise RegraNegocioException(
+                "Já existe uma categoria com essa descrição."
+            )
+
+        id = self._proximo_id(self.categoria_dao.Listar())
+
+        categoria = Categoria(id, descricao)
+
+        if not self.categoria_dao.Inserir(categoria):
+            raise RegraNegocioException(
+                "Não foi possível cadastrar a categoria."
+            )
+
+        return True
+
+    def categoria_listar(self):
+        return self.categoria_dao.Listar()
+
+    def categoria_listar_id(self, id):
+        return self.categoria_dao.Listar_Id(id)
+
+    def categoria_atualizar(self, id, descricao):
+        categoria = self.categoria_dao.Listar_Id(id)
+
+        if categoria is None:
+            raise RegraNegocioException(
+                "Categoria não encontrada."
+            )
+
+        outra = self.categoria_dao.Listar_Descricao(descricao)
+
+        if outra is not None and outra.get_id() != id:
+            raise RegraNegocioException(
+                "Já existe outra categoria com essa descrição."
+            )
+
+        categoria.set_descricao(descricao)
+
+        self.categoria_dao.Salvar()
+        return True
+
+    def categoria_excluir(self, id):
+        categoria = self.categoria_dao.Listar_Id(id)
+
+        if categoria is None:
+            raise RegraNegocioException(
+                "Categoria não encontrada."
+            )
+
+        for produto in self.produto_dao.Listar():
+            if produto.get_idCategoria() == id:
+                raise RegraNegocioException(
+                    "Não é possível excluir uma categoria que possui produtos."
+                )
+
+        if not self.categoria_dao.Excluir(id):
+            raise RegraNegocioException(
+                "Não foi possível excluir a categoria."
+            )
+
+        return True
+
+  
+    def produto_inserir(self, descricao, preco, estoque, idCategoria):
+        if self.produto_dao.Listar_Descricao(descricao) is not None:
+            raise RegraNegocioException(
+                "Já existe um produto com essa descrição."
+            )
+
+        if self.categoria_listar_id(idCategoria) is None:
+            raise RegraNegocioException(
+                "A categoria informada não existe."
+            )
+
+        id = self._proximo_id(self.produto_dao.Listar())
+
+        produto = Produto(
+            id,
+            descricao,
+            preco,
+            estoque,
+            idCategoria
+        )
+
+        if not self.produto_dao.Inserir(produto):
+            raise RegraNegocioException(
+                "Não foi possível cadastrar o produto."
+            )
+
+        return True
+
+    def produto_listar(self):
+        return self.produto_dao.Listar()
+
+    def produto_listar_id(self, id):
+        return self.produto_dao.Listar_Id(id)
+
+    def produto_atualizar(self, id, descricao, preco, estoque, idCategoria):
+        produto = self.produto_dao.Listar_Id(id)
+
+        if produto is None:
+            raise RegraNegocioException(
+                "Produto não encontrado."
+            )
+
+        outro = self.produto_dao.Listar_Descricao(descricao)
+
+        if outro is not None and outro.get_id() != id:
+            raise RegraNegocioException(
+                "Já existe outro produto com essa descrição."
+            )
+
+        if self.categoria_listar_id(idCategoria) is None:
+            raise RegraNegocioException(
+                "A categoria informada não existe."
+            )
+
+        produto.set_descricao(descricao)
+        produto.set_preco(preco)
+        produto.set_estoque(estoque)
+        produto.set_idCategoria(idCategoria)
+
+        self.produto_dao.Salvar()
+        return True
+
+    def produto_excluir(self, id):
+        produto = self.produto_dao.Listar_Id(id)
+
+        if produto is None:
+            raise RegraNegocioException(
+                "Produto não encontrado."
+            )
+
+        if CarrinhoService.contem_produto(id):
+            raise RegraNegocioException(
+                "Não é possível excluir um produto que está no carrinho."
+            )
+
+        for pedido in self.pedido_dao.Listar():
+            for item in pedido.get_itens():
+                if item["produto_id"] == id:
+                    raise RegraNegocioException(
+                        "Não é possível excluir um produto que já foi vendido."
+                    )
+
+        self.produto_dao.Excluir(id)
+        return True
+
+    def produto_reajustar(self, percentual):
+        if percentual == 0:
+            raise RegraNegocioException(
+                "O percentual de reajuste não pode ser zero."
+            )
+
+        if percentual <= -100:
+            raise RegraNegocioException(
+                "O percentual não pode ser igual ou inferior a -100%."
+            )
+
+        for produto in self.produto_dao.Listar():
+            novo_preco = round(
+                produto.get_preco() * (1 + percentual / 100),
+                2
+            )
+
+            produto.set_preco(novo_preco)
+
+        self.produto_dao.Salvar()
+        return True
+
+ 
+    def autenticar(self, email, senha):
+        cliente = self.cliente_dao.Listar_Email(email.strip())
+
+        if cliente is None:
+            return None
+
+        if not cliente.verificar_senha(senha):
+            return None
+
+        return cliente
+
+  
+    def cadastrar_cliente(self, nome, email, telefone, senha):
+        if not nome.strip() or not email.strip():
+            raise RegraNegocioException(
+                "Nome e e-mail são obrigatórios."
+            )
+
+        if not telefone.strip() or not senha:
+            raise RegraNegocioException(
+                "Telefone e senha são obrigatórios."
+            )
+
+        return self.cliente_inserir(
+            nome.strip(),
+            email.strip(),
+            telefone.strip(),
+            senha
+        )
+
+   
+    def pedido_listar(self):
+        return self.pedido_dao.Listar()
+
+    def pedido_listar_id(self, id):
+        return self.pedido_dao.Listar_Id(id)
+
+    def pedido_listar_cliente(self, id_cliente):
+        return self.pedido_dao.Listar_Cliente(id_cliente)
+
+    def pedido_inserir(self, pedido):
+        return self.pedido_dao.Inserir(pedido)
+
+   
+    def venda_listar(self):
+        return self.venda_dao.Listar()
+
+    def venda_listar_id(self, id):
+        return self.venda_dao.Listar_Id(id)
+
+    def venda_listar_cliente(self, id_cliente):
+        return self.venda_dao.Listar_Cliente(id_cliente)
+
+    def pedido_confirmar_compra(self, cliente, itens):
+        if not itens:
+            raise RegraNegocioException(
+                "Não é possível realizar uma compra sem produtos."
+            )
+
+        produtos = {}
+
+        # Valida todos os produtos e quantidades.
+        for item in itens:
+            produto_id = item["produto_id"]
+            produto = self.produto_dao.Listar_Id(produto_id)
+
+            if produto is None:
+                raise RegraNegocioException(
+                    "Um dos produtos não existe mais."
+                )
+
+            if produto_id not in produtos:
+                produtos[produto_id] = {
+                    "produto": produto,
+                    "quantidade": 0
+                }
+
+            produtos[produto_id]["quantidade"] += item["quantidade"]
+
+        # Confere o estoque considerando possíveis produtos repetidos.
+        for dados in produtos.values():
+            produto = dados["produto"]
+
+            if produto.get_estoque() < dados["quantidade"]:
+                raise RegraNegocioException(
+                    f"Estoque insuficiente para {produto.get_descricao()}."
+                )
+
+        pedidos = self.pedido_dao.Listar()
+        pedido_id = self._proximo_id(pedidos)
+
+        from Pedido import Pedido
+
+        pedido = Pedido(
+            pedido_id,
+            cliente.get_id(),
+            cliente.get_nome(),
+            itens
+        )
+
+        # Guarda os estoques anteriores.
+        estoques_anteriores = {
+            produto_id: dados["produto"].get_estoque()
+            for produto_id, dados in produtos.items()
+        }
+
+        try:
+            # Atualiza o estoque.
+            for dados in produtos.values():
+                produto = dados["produto"]
+
+                produto.set_estoque(
+                    produto.get_estoque() - dados["quantidade"]
+                )
+
+            self.produto_dao.Salvar()
+
+            # Registra o pedido.
+            if not self.pedido_dao.Inserir(pedido):
+                raise RegraNegocioException(
+                    "Não foi possível registrar o pedido."
+                )
+
+        except Exception:
+            # Restaura os estoques em caso de falha.
+            for produto_id, estoque in estoques_anteriores.items():
+                produto = self.produto_dao.Listar_Id(produto_id)
+
+                if produto is not None:
+                    produto.set_estoque(estoque)
+
+            self.produto_dao.Salvar()
+
+            if pedido in self.pedido_dao.Listar():
+                self.pedido_dao.Listar().remove(pedido)
+                self.pedido_dao.Salvar()
+
+            raise
+
+        return pedido
