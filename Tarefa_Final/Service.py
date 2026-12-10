@@ -1,4 +1,5 @@
 from Cliente import Cliente
+from EntregadorDAO import EntregadorDAO
 from Categoria import Categoria
 from Produto import Produto
 
@@ -20,8 +21,10 @@ class Service:
         self.produto_dao = ProdutoDAO()
         self.pedido_dao = PedidoDAO()
         self.venda_dao = VendaDAO()
+        self.entregador_dao = EntregadorDAO()
 
         self.cliente_dao.Abrir()
+        self.entregador_dao.Abrir()
         self.categoria_dao.Abrir()
         self.produto_dao.Abrir()
         self.pedido_dao.Abrir()
@@ -195,7 +198,7 @@ class Service:
         return True
 
   
-    def produto_inserir(self, descricao, preco, estoque, idCategoria):
+    def produto_inserir(self, descricao, preco, estoque, idCategoria, imagem=None):
         if self.produto_dao.Listar_Descricao(descricao) is not None:
             raise RegraNegocioException(
                 "Já existe um produto com essa descrição."
@@ -213,7 +216,8 @@ class Service:
             descricao,
             preco,
             estoque,
-            idCategoria
+            idCategoria,
+            imagem
         )
 
         if not self.produto_dao.Inserir(produto):
@@ -229,7 +233,7 @@ class Service:
     def produto_listar_id(self, id):
         return self.produto_dao.Listar_Id(id)
 
-    def produto_atualizar(self, id, descricao, preco, estoque, idCategoria):
+    def produto_atualizar(self, id, descricao, preco, estoque, idCategoria, imagem=None):
         produto = self.produto_dao.Listar_Id(id)
 
         if produto is None:
@@ -253,6 +257,8 @@ class Service:
         produto.set_preco(preco)
         produto.set_estoque(estoque)
         produto.set_idCategoria(idCategoria)
+        if imagem is not None:
+            produto.set_imagem(imagem)
 
         self.produto_dao.Salvar()
         return True
@@ -443,3 +449,39 @@ class Service:
             raise
 
         return pedido
+
+    def cadastrar_entregador(self,nome,email,telefone,senha):
+        if not nome.strip() or not email.strip() or not telefone.strip() or not senha: raise RegraNegocioException("Preencha todos os campos.")
+        if self.cliente_dao.Listar_Email(email.strip()) or self.entregador_dao.Listar_Email(email.strip()): raise RegraNegocioException("Já existe uma conta com esse e-mail.")
+        u=Cliente(self._proximo_id(self.entregador_dao.Listar()),nome,email,telefone,senha)
+        if not self.entregador_dao.Inserir(u): raise RegraNegocioException("Não foi possível cadastrar o entregador.")
+        return True
+    def entregador_listar(self): return self.entregador_dao.Listar()
+    def entregador_excluir(self,id):
+        if self.pedido_dao.Listar_Entregador(id): raise RegraNegocioException("O entregador possui pedidos atribuídos.")
+        if not self.entregador_dao.Excluir(id): raise RegraNegocioException("Entregador não encontrado.")
+        return True
+    def pedido_listar_entregador(self,id): return self.pedido_dao.Listar_Entregador(id)
+    def pedido_atribuir_entregador(self,id_pedido,id_entregador):
+        p=self.pedido_dao.Listar_Id(id_pedido)
+        if p is None: raise RegraNegocioException("Pedido não encontrado.")
+        if id_entregador is None: p.atribuir_entregador(None,None)
+        else:
+            u=self.entregador_dao.Listar_Id(id_entregador)
+            if u is None: raise RegraNegocioException("Entregador não encontrado.")
+            p.atribuir_entregador(u.get_id(),u.get_nome())
+        self.pedido_dao.Salvar(); return True
+    def pedido_atualizar_status(self,id_pedido,status,id_entregador=None):
+        p=self.pedido_dao.Listar_Id(id_pedido)
+        if p is None: raise RegraNegocioException("Pedido não encontrado.")
+        if status=="Pedido entregue" and id_entregador is not None and p.get_id_entregador()!=id_entregador: raise RegraNegocioException("Pedido não atribuído a você.")
+        try: p.set_status(status)
+        except ValueError as e: raise RegraNegocioException(str(e))
+        self.pedido_dao.Salvar(); return True
+    def pedido_avaliar(self,id_pedido,id_cliente,nota,comentario):
+        p=self.pedido_dao.Listar_Id(id_pedido)
+        if p is None or p.get_id_cliente()!=id_cliente: raise RegraNegocioException("Pedido não encontrado.")
+        if p.get_status()!="Pedido entregue": raise RegraNegocioException("Só é possível avaliar pedidos entregues.")
+        if p.get_avaliacao() is not None: raise RegraNegocioException("Pedido já avaliado.")
+        if not 1<=int(nota)<=5: raise RegraNegocioException("Nota inválida.")
+        p.set_avaliacao({"nota":int(nota),"comentario":comentario.strip()}); self.pedido_dao.Salvar(); return True
