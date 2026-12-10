@@ -11,7 +11,7 @@ if entrar:
         else:
             st.session_state.usuario=usuario
             if usuario.get_email().casefold()=="admin": st.session_state.perfil="admin"
-            elif service.entregador_dao.Listar_Id(usuario.get_id()) is not None: st.session_state.perfil="entregador"
+            elif service.entregador_dao.Listar_Email(usuario.get_email()) is not None: st.session_state.perfil="entregador"
             else: st.session_state.perfil="cliente"
             st.rerun()
 st.divider(); st.write("Ainda não possui uma conta?")
