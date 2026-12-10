@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "id_cliente": 2,
+        "nome_cliente": "asd",
+        "itens": [
+            {
+                "produto_id": 1,
+                "descricao": "123",
+                "preco": 64.4,
+                "quantidade": 2
+            },
+            {
+                "produto_id": 2,
+                "descricao": "asdasd",
+                "preco": 123.0,
+                "quantidade": 4
+            }
+        ],
+        "data": "2026-12-10T09:33:31.542073",
+        "status": "Confirmado"
+    }
+]

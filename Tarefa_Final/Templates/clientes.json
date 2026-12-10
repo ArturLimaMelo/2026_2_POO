@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "nome": "Administrador",
+        "email": "admin",
+        "telefone": "",
+        "salt": "3794968247e514075ef6f9b2388e5552",
+        "senha_hash": "8113e32ab24230efae8f775f6804987963f3f382328742512237a9f2a4e1a874"
+    },
+    {
+        "id": 2,
+        "nome": "asd",
+        "email": "asd",
+        "telefone": "asd",
+        "salt": "05f22febe1454a333ed838264fa7ab17",
+        "senha_hash": "6ee11a7c59647eb57bffddb3a46c210c7c178f6f1459f38b73f81e875f7fa82f"
+    }
+]

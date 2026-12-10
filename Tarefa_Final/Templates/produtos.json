@@ -1,0 +1,16 @@
+[
+    {
+        "id": 1,
+        "descricao": "123",
+        "preco": 64.4,
+        "estoque": 0,
+        "idCategoria": 1
+    },
+    {
+        "id": 2,
+        "descricao": "asdasd",
+        "preco": 123.0,
+        "estoque": 4117,
+        "idCategoria": 1
+    }
+]
