@@ -20,7 +20,7 @@ for pid,q in list(cart.items()):
             if nq!=q: CarrinhoService.alterar_quantidade(pid,nq); st.rerun()
             if st.button("Remover",key=f"rem{pid}"): CarrinhoService.remover(pid); st.rerun()
 st.divider(); st.subheader(f"Total: R$ {total:.2f}")
-if st.button("Confirmar compra",type="primary,use_container_width"):
+if st.button("Confirmar compra",type="primary",use_container_width=True):
     ok,result=ps.confirmar_compra(u)
     if ok: st.success(f"Pedido #{result.get_id()} realizado."); st.rerun()
     else: st.error(result)
