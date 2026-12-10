@@ -56,5 +56,6 @@ class ClienteDAO(DAO):
             dados["nome"],
             dados["email"],
             dados["salt"],
-            dados["senha_hash"]
+            dados["senha_hash"],
+            dados.get("telefone", "")
         )
