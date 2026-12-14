@@ -1,50 +1,54 @@
-import streamlit as st
+from CarrinhoDAO import CarrinhoDAO
 
 
 class CarrinhoService:
 
-    @staticmethod
-    def obter_carrinho():
-        if "carrinho" not in st.session_state:
-            st.session_state.carrinho = {}
-
-        return st.session_state.carrinho
+    dao = CarrinhoDAO()
 
     @staticmethod
-    def adicionar(produto_id, quantidade=1):
-        carrinho = CarrinhoService.obter_carrinho()
+    def obter_carrinho(id_cliente):
+        return CarrinhoService.dao.Obter(id_cliente)
+
+    @staticmethod
+    def adicionar(id_cliente, produto_id, quantidade=1):
+        carrinho = CarrinhoService.obter_carrinho(id_cliente)
 
         carrinho[produto_id] = (
             carrinho.get(produto_id, 0) + quantidade
         )
 
+        CarrinhoService.dao.Atualizar(id_cliente, carrinho)
+
     @staticmethod
-    def remover(produto_id):
-        carrinho = CarrinhoService.obter_carrinho()
+    def remover(id_cliente, produto_id):
+        carrinho = CarrinhoService.obter_carrinho(id_cliente)
 
         if produto_id in carrinho:
             del carrinho[produto_id]
 
+        CarrinhoService.dao.Atualizar(id_cliente, carrinho)
+
     @staticmethod
-    def alterar_quantidade(produto_id, quantidade):
-        carrinho = CarrinhoService.obter_carrinho()
+    def alterar_quantidade(id_cliente, produto_id, quantidade):
+        carrinho = CarrinhoService.obter_carrinho(id_cliente)
 
         if quantidade <= 0:
-            CarrinhoService.remover(produto_id)
+            CarrinhoService.remover(id_cliente, produto_id)
+
         elif produto_id in carrinho:
             carrinho[produto_id] = quantidade
+            CarrinhoService.dao.Atualizar(id_cliente, carrinho)
 
     @staticmethod
-    def limpar():
-        st.session_state.carrinho = {}
+    def limpar(id_cliente):
+        CarrinhoService.dao.Limpar(id_cliente)
 
     @staticmethod
-    def quantidade_itens():
-        carrinho = CarrinhoService.obter_carrinho()
-
+    def quantidade_itens(id_cliente):
+        carrinho = CarrinhoService.obter_carrinho(id_cliente)
         return sum(carrinho.values())
 
     @staticmethod
-    def contem_produto(produto_id):
-        carrinho = CarrinhoService.obter_carrinho()
+    def contem_produto(id_cliente, produto_id):
+        carrinho = CarrinhoService.obter_carrinho(id_cliente)
         return produto_id in carrinho

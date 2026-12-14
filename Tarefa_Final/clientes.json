@@ -46,5 +46,21 @@
         "telefone": "asd",
         "salt": "75ceba108797602256d8e30950b48a98",
         "senha_hash": "15e6dee2321b2571777281fc4cc7fa56b8480145b62fd946cde83434bc41aea7"
+    },
+    {
+        "id": 8,
+        "nome": "artur1",
+        "email": "artur1",
+        "telefone": "artur1",
+        "salt": "388351324c77b5257319659759de41df",
+        "senha_hash": "5ea611558d2fc835ca03975ed7010d0045005712724d053d6e828d88b7d2b9d1"
+    },
+    {
+        "id": 9,
+        "nome": "artur2",
+        "email": "artur2",
+        "telefone": "artur2",
+        "salt": "0b9bbffc24007073e621c88e60ebbd39",
+        "senha_hash": "4e0a32b1d461d78fde80989a20879fada940bffeb66a6407fc82925c608d2c84"
     }
 ]

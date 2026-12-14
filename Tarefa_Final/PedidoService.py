@@ -7,7 +7,10 @@ class PedidoService:
         self.service = service
 
     def confirmar_compra(self, cliente):
-        carrinho = CarrinhoService.obter_carrinho()
+
+        id_cliente = cliente.get_id()
+
+        carrinho = CarrinhoService.obter_carrinho(id_cliente)
 
         if not carrinho:
             return False, "O carrinho está vazio."
@@ -15,6 +18,7 @@ class PedidoService:
         itens = []
 
         for produto_id, quantidade in carrinho.items():
+
             produto = self.service.produto_listar_id(produto_id)
 
             if produto is None:
@@ -43,7 +47,8 @@ class PedidoService:
                 itens
             )
 
-            CarrinhoService.limpar()
+            # Limpa somente o carrinho deste cliente.
+            CarrinhoService.limpar(id_cliente)
 
             return True, pedido
 

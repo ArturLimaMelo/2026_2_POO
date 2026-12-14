@@ -8,6 +8,7 @@ from CategoriaDAO import CategoriaDAO
 from ProdutoDAO import ProdutoDAO
 from PedidoDAO import PedidoDAO
 from vendaDAO import VendaDAO
+from AvaliacaoDAO import AvaliacaoDAO
 
 from CarrinhoService import CarrinhoService
 from Excecoes import RegraNegocioException
@@ -28,12 +29,14 @@ class Service:
         self.categoria_dao.Abrir()
         self.produto_dao.Abrir()
         self.pedido_dao.Abrir()
-
+        
         self.venda_dao.Abrir(
             self.cliente_dao,
             self.produto_dao
         )
 
+        self.avaliacao_dao = AvaliacaoDAO()
+        self.avaliacao_dao.Abrir()
         self._criar_admin()
 
  
@@ -504,3 +507,67 @@ class Service:
         atual.set_nome(nome); atual.set_email(email); atual.set_telefone(telefone)
         dao.Salvar()
         return True
+
+    def produto_avaliar(self, id_cliente, id_produto, nota, comentario=""):
+
+        produto = self.produto_listar_id(id_produto)
+
+        if produto is None:
+            raise RegraNegocioException("Produto não encontrado.")
+
+        if not 1 <= int(nota) <= 5:
+            raise RegraNegocioException("A nota deve ser entre 1 e 5.")
+
+        existente = self.avaliacao_dao.Listar_Cliente_Produto(
+            id_cliente,
+            id_produto
+        )
+
+        if existente is not None:
+            raise RegraNegocioException(
+                "Você já avaliou este produto."
+            )
+
+        pedidos = self.pedido_listar_cliente(id_cliente)
+
+        comprou = any(
+            pedido.get_status() == "Pedido entregue"
+            and any(
+                item["produto_id"] == id_produto
+                for item in pedido.get_itens()
+            )
+            for pedido in pedidos
+        )
+
+        if not comprou:
+            raise RegraNegocioException(
+                "Você só pode avaliar produtos de pedidos entregues."
+            )
+
+        avaliacao = {
+            "id_cliente": id_cliente,
+            "id_produto": id_produto,
+            "nota": int(nota),
+            "comentario": comentario.strip()
+        }
+
+        self.avaliacao_dao.Inserir(avaliacao)
+
+        return True
+
+
+    def produto_listar_avaliacoes(self, id_produto):
+        return self.avaliacao_dao.Listar_Produto(id_produto)
+
+
+    def produto_calcular_media(self, id_produto):
+        avaliacoes = self.produto_listar_avaliacoes(id_produto)
+
+        if not avaliacoes:
+            return 0
+
+        return sum(a["nota"] for a in avaliacoes) / len(avaliacoes)
+
+
+    def produto_quantidade_avaliacoes(self, id_produto):
+        return len(self.produto_listar_avaliacoes(id_produto))
